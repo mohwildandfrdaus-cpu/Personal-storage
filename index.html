@@ -1,589 +1,314 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Penyimpanan Pribadi (Local)</title>
-
-  <style>
-    :root{
-      --bg: #0f172a;
-      --card: #161b22;
-      --accent: #3b82f6;
-      --accent2: #60a5fa;
-      --muted: #9ca3af;
-      --glass: rgba(255,255,255,0.06);
-      --text: #e2e8f0;
-      --btn-text: #0d1a2f;
-    }
-
-    /* Light theme overrides (applies when body has .light) */
-    body.light {
-      --bg: #f7fafc;
-      --card: #ffffff;
-      --accent: #2563eb;
-      --accent2: #3b82f6;
-      --muted: #6b7280;
-      --glass: rgba(2,6,23,0.03);
-      --text: #0b1220;
-      --btn-text: #ffffff;
-    }
-
-    * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
-
-    body {
-      margin: 0;
-      background: radial-gradient(circle at top, var(--bg) 0%, #0a0f1b 100%);
-      color: var(--text);
-      padding: 32px;
-      transition: background .25s ease, color .25s ease;
-    }
-
-    .app { max-width: 1050px; margin: 0 auto; animation: fadeIn .6s ease; }
-    @keyframes fadeIn{ from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
-
-    header {
-      display:flex;
-      align-items:center;
-      gap:12px;
-      margin-bottom:12px;
-      justify-content:space-between;
-    }
-
-    .brand {
-      display:flex;
-      align-items:center;
-      gap:12px;
-    }
-
-    h1 {
-      margin:0;
-      font-size:22px;
-      font-weight:700;
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .subtitle { font-size:13px; color: var(--muted); }
-
-    /* Switch container on header right */
-    .header-right { display:flex; align-items:center; gap:10px; }
-
-    /* Switch (premium) */
-    .theme-switch {
-      display:flex;
-      align-items:center;
-      gap:10px;
-      background: var(--glass);
-      border: 1px solid rgba(255,255,255,0.06);
-      padding: 6px 8px;
-      border-radius: 999px;
-    }
-    .switch-label { font-size:13px; color: var(--muted); margin-right:6px; user-select:none; }
-    .switch {
-      --w:44px;
-      --h:26px;
-      width: var(--w);
-      height: var(--h);
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      border-radius: calc(var(--h) / 2);
-      position:relative;
-      padding:3px;
-      box-shadow: 0 4px 14px rgba(59,130,246,0.2);
-      cursor: pointer;
-      transition: background .2s ease, transform .15s ease;
-    }
-    .switch .knob {
-      width: calc(var(--h) - 6px);
-      height: calc(var(--h) - 6px);
-      background: var(--btn-text);
-      border-radius: 50%;
-      transform: translateX(0);
-      transition: transform .18s cubic-bezier(.2,.9,.3,1), background .15s ease;
-      display:flex; align-items:center; justify-content:center;
-      font-size:12px;
-    }
-    /* when light (switch off visual) */
-    body.light .switch {
-      background: linear-gradient(90deg,#d1d5db,#e5e7eb);
-      box-shadow: 0 2px 8px rgba(2,6,23,0.06);
-    }
-    body.light .switch .knob { background: var(--text); color: var(--bg); transform: translateX(calc(var(--w) - var(--h))); }
-
-    /* Card */
-    .card {
-      background: var(--card);
-      border: 1px solid rgba(255,255,255,0.05);
-      border-radius:14px;
-      padding:18px;
-      margin-top:16px;
-      box-shadow: 0 8px 28px rgba(0,0,0,0.25);
-      transition: background .2s ease, border .2s ease, color .2s ease;
-    }
-
-    /* universal inputs */
-    input[type=text], input[type=file], select, textarea {
-      background: var(--glass);
-      border:1px solid rgba(255,255,255,0.08);
-      padding:12px 14px;
-      border-radius:12px;
-      color: var(--text);
-      transition: background .2s ease, border .2s ease, color .2s ease;
-      font-size:15px;
-    }
-
-    body.light input[type=text],
-    body.light select,
-    body.light textarea {
-      background: rgba(2,6,23,0.03);
-      border:1px solid rgba(11,17,32,0.06);
-      color: var(--text);
-    }
-
-    textarea { resize: vertical; min-height: 90px; }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 6px 18px rgba(59,130,246,0.07);
-    }
-
-    button {
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      border: none;
-      padding: 10px 14px;
-      border-radius: 12px;
-      color: var(--btn-text);
-      cursor: pointer;
-      font-weight:600;
-      transition: transform .12s ease, opacity .12s ease;
-    }
-    button.small { padding:6px 9px; font-size:13px; border-radius:10px; }
-    button:hover { transform: translateY(-3px); opacity: .95; }
-
-    /* layout details */
-    .controls { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
-
-    #list {
-      margin-top:16px;
-      display:grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap:12px;
-    }
-
-    .file-item {
-      background: rgba(255,255,255,0.04);
-      border:1px solid rgba(255,255,255,0.06);
-      padding:12px;
-      border-radius:12px;
-    }
-    body.light .file-item { background: rgba(3,7,18,0.02); border: 1px solid rgba(11,17,32,0.04); }
-
-    .meta { font-size:12px; color: var(--muted); margin-top:6px; }
-    .tag { display:inline-block; padding:4px 8px; background: rgba(59,130,246,0.12); border-radius:10px; color:#93c5fd; font-size:12px; }
-
-    /* file-wrap */
-    .file-wrap {
-      display:flex;
-      align-items:center;
-      gap:12px;
-      background: var(--glass);
-      border:1px solid rgba(255,255,255,0.06);
-      padding:8px 12px;
-      border-radius:12px;
-      min-width:220px;
-    }
-    .file-wrap input[type=file] { flex:1; color:var(--muted); }
-
-    .file-wrap input[type=file]::file-selector-button {
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      color: var(--btn-text);
-      border:none;
-      padding:8px 12px;
-      margin-right:10px;
-      border-radius:10px;
-      cursor:pointer;
-      font-weight:600;
-      box-shadow:0 6px 16px rgba(59,130,246,0.14);
-    }
-    .file-actions { margin-top:10px; display:flex; gap:8px; }
-
-    .note-item { background: rgba(255,255,255,0.03); padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,0.04); }
-
-    footer { margin-top:18px; color: var(--muted); font-size:13px; text-align:center; }
-
-    /* small responsive */
-    @media (max-width:640px){
-      header { flex-direction: column; align-items:flex-start; gap:10px; }
-      .header-right { width:100%; display:flex; justify-content:flex-end; }
-      .controls { flex-direction: column; align-items:stretch; }
-    }
-
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Penyimpanan Pribadi — Full Upgrade (Live Server Ready)</title>
+<style>
+:root{
+  --bg:#0b1220; --card:#071022; --muted:#9aa4b2; --accent:#4f46e5; --glass: rgba(255,255,255,0.04); --text:#e6eef8;
+}
+body.light{ --bg:#f6f8fb; --card:#ffffff; --muted:#4b5563; --accent:#2563eb; --glass: rgba(2,6,23,0.03); --text:#071022; }
+*{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+body{margin:0;background:linear-gradient(180deg,var(--bg),#040710);color:var(--text);min-height:100vh;padding:28px;transition:all .22s}
+.app{max-width:1100px;margin:0 auto}
+.header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand h1{margin:0;background:linear-gradient(90deg,var(--accent),#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);padding:16px;border-radius:14px;margin-top:18px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 8px 30px rgba(2,6,23,0.5)}
+input[type=text],select,textarea{background:var(--glass);border:1px solid rgba(255,255,255,0.04);padding:8px 10px;border-radius:10px;color:var(--text)}
+button{background:linear-gradient(90deg,var(--accent),#60a5fa);border:none;padding:8px 12px;border-radius:10px;color:#031024;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--text)}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:16px}
+.sidebar{min-height:260px}
+.folder{padding:8px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;background:rgba(255,255,255,0.02)}
+.folder .name{font-weight:600}
+.dropzone{border:2px dashed rgba(255,255,255,0.04);padding:14px;border-radius:12px;text-align:center;transition:background .12s}
+.dropzone.drag{background:rgba(79,70,229,0.06)}
+.file-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.file-card{background:rgba(255,255,255,0.02);padding:10px;border-radius:12px;display:flex;flex-direction:column;gap:8px}
+.thumb{height:120px;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.thumb img, .thumb video{max-width:100%;max-height:100%;object-fit:cover}
+.meta{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;padding:4px 8px;background:rgba(79,70,229,0.12);color:#c7d2fe;border-radius:999px;font-size:12px;margin-right:6px}
+.actions{display:flex;gap:8px}
+.small{padding:6px 8px;font-size:13px}
+.footer{margin-top:12px;color:var(--muted);font-size:13px}
+.switch{cursor:pointer;padding:6px 10px;border-radius:10px;background:var(--glass);border:1px solid rgba(255,255,255,0.04)}
+.search{width:100%;padding:8px;border-radius:10px}
+@media(max-width:920px){.grid{grid-template-columns:1fr;}.sidebar{order:2}}
+</style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="brand">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden>
-          <rect width="24" height="24" rx="6" fill="#04212a"></rect>
-          <path d="M6 9h12v6H6z" fill="#10B981" opacity="0.9"></path>
-        </svg>
-        <div>
-          <h1>Penyimpanan Pribadi (offline)</h1>
-          <div class="subtitle">Simpan file di browser kamu. Tidak keluar dari perangkat.</div>
-        </div>
-      </div>
-
-      <div class="header-right">
-        <div class="theme-switch" title="Toggle Dark / White screen">
-          <div class="switch-label">Screen</div>
-          <div id="themeSwitch" class="switch" role="switch" aria-checked="false" tabindex="0">
-            <div class="knob" aria-hidden>🌙</div>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <section class="card">
-      <div class="controls" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-        <div class="file-wrap">
-          <input id="fileInput" type="file" multiple />
-        </div>
-
-        <input id="tagInput" type="text" placeholder="Tambah tag (opsional)" />
-        <button id="uploadBtn">Upload</button>
-
-        <div style="display:flex;gap:8px;align-items:center">
-          <button id="exportBtn" style="background:#4b5563">Export backup</button>
-          <button id="importBtn" style="background:#475569">Import backup</button>
-          <input id="importFile" type="file" accept="application/json" style="display:none" />
-        </div>
-      </div>
-
-      <div class="controls" style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-        <input id="search" type="text" placeholder="Cari file atau tag..." />
-        <select id="filterType">
-          <option value="">Semua tipe</option>
-          <option value="image">Gambar</option>
-          <option value="text">Teks</option>
-          <option value="audio">Audio</option>
-          <option value="video">Video</option>
-          <option value="other">Lainnya</option>
-        </select>
-        <button id="clearBtn" class="small">Clear semua</button>
-      </div>
-
-      <div id="list"></div>
-    </section>
-
-    <section class="card">
-      <h2>Catatan Pribadi</h2>
-      <textarea id="notes" placeholder="Tulis catatan..." style="width:100%;height:120px"></textarea>
-
-      <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
-        <button id="saveNoteBtn">Simpan Catatan</button>
-        <button id="clearNoteBtn" class="small" style="background:#6b7280">Bersihkan</button>
-      </div>
-
-      <h3 style="margin-top:14px;color:var(--muted);font-size:15px">Daftar Catatan:</h3>
-      <div id="notesList"></div>
-    </section>
-
-    <footer>Gunakan Export backup untuk keamanan data.</footer>
+<div class="app">
+  <div class="header">
+    <div class="brand">
+      <h1>Penyimpanan Pribadi — Full Upgrade</h1>
+      <div style="font-size:13px;color:var(--muted)">Offline • Live Server ready • Enkripsi optional</div>
+    </div>
+    <div class="controls">
+      <div class="switch" id="themeToggle">Toggle theme</div>
+      <button id="btnExport" class="small">Export Backup</button>
+      <button id="btnImport" class="small ghost">Import Backup</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none">
+    </div>
   </div>
 
-  <script>
-    /* THEME SWITCH (Opsi D - Switch Premium) */
-    const themeSwitch = document.getElementById('themeSwitch');
+  <div class="grid">
+    <aside class="sidebar card">
+      <h3>Folders</h3>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <input id="folderName" type="text" placeholder="Nama folder" style="flex:1" />
+        <button id="addFolder" class="small">Tambah</button>
+      </div>
+      <div id="folders"></div>
 
-    function applyTheme(theme) {
-      if (theme === 'light') {
-        document.body.classList.add('light');
-        themeSwitch.setAttribute('aria-checked', 'true');
-        themeSwitch.querySelector('.knob').textContent = '☀️';
-        // move knob visually by switching class (handled by CSS using body.light)
-      } else {
-        document.body.classList.remove('light');
-        themeSwitch.setAttribute('aria-checked', 'false');
-        themeSwitch.querySelector('.knob').textContent = '🌙';
+      <div style="margin-top:12px">
+        <h4>Upload / Drag & Drop</h4>
+        <div id="dropzone" class="dropzone" draggable="true">Tarik file kesini, atau pilih melalui tombol</div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input id="fileInput" type="file" multiple />
+          <input id="tagInput" type="text" placeholder="Tag (pisah koma)" />
+          <button id="uploadBtn">Upload</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <h4>Enkripsi (opsional)</h4>
+        <input id="encPass" type="text" placeholder="Masukkan password (kosong = non-encrypted)" />
+        <div style="margin-top:8px;font-size:13px;color:var(--muted)">Jika diberi password, file akan dienkripsi sebelum disimpan. Ingat password!</div>
+      </div>
+    </aside>
+
+    <main class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <input id="search" class="search" type="text" placeholder="Cari nama, tag, tipe..." />
+        <div style="display:flex;gap:8px">
+          <select id="filterType"><option value="">Semua tipe</option><option value="image">Gambar</option><option value="text">Teks</option><option value="audio">Audio</option><option value="video">Video</option><option value="other">Lainnya</option></select>
+          <button id="clearAll" class="small ghost">Clear semua</button>
+        </div>
+      </div>
+
+      <div id="fileList" class="file-list"></div>
+
+      <div class="footer">Backup otomatis tersedia — gunakan Export untuk menyimpan ke luar perangkat.</div>
+    </main>
+  </div>
+</div>
+
+<script>
+// Live-Server ready single-file app
+// Features implemented: IndexedDB storage, folders, drag&drop, thumbnails (image/video), dark mode, search, encryption optional (AES-GCM), auto backup export, import, preview download, delete, edit tags.
+
+const DB_NAME = 'pm_full_db_v1';
+const DB_VERSION = 2;
+let db;
+let selectedFolder = null;
+
+function openDB(){
+  return new Promise((res,rej)=>{
+    const rq = indexedDB.open(DB_NAME, DB_VERSION);
+    rq.onupgradeneeded = e => {
+      const idb = e.target.result;
+      if (!idb.objectStoreNames.contains('files')){
+        const s = idb.createObjectStore('files',{keyPath:'id'});
+        s.createIndex('name','name',{unique:false});
+        s.createIndex('folder','folder',{unique:false});
+        s.createIndex('type','type',{unique:false});
       }
-      localStorage.setItem('app_theme', theme);
-    }
-
-    // toggle handler
-    function toggleTheme() {
-      const active = document.body.classList.contains('light') ? 'light' : 'dark';
-      applyTheme(active === 'light' ? 'dark' : 'light');
-    }
-
-    // init from localStorage (default: dark-mode style as initially)
-    (function(){
-      const saved = localStorage.getItem('app_theme');
-      if (saved === 'light') applyTheme('light');
-      else applyTheme('dark');
-    })();
-
-    // click + keyboard accessible
-    themeSwitch.addEventListener('click', toggleTheme);
-    themeSwitch.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ' ) { e.preventDefault(); toggleTheme(); }
-    });
-
-    /* =========================
-       IndexedDB + File functions
-       ========================= */
-    const DB_NAME = 'personal-storage';
-    const DB_VERSION = 1;
-    let db;
-
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const rq = indexedDB.open(DB_NAME, DB_VERSION);
-        rq.onupgradeneeded = e => {
-          const idb = e.target.result;
-          if (!idb.objectStoreNames.contains('files')) {
-            const store = idb.createObjectStore('files', { keyPath: 'id' });
-            store.createIndex('name','name');
-            store.createIndex('tags','tags',{multiEntry:true});
-            store.createIndex('type','type');
-            store.createIndex('date','date');
-          }
-        };
-        rq.onsuccess = e => { db = e.target.result; resolve(db); };
-        rq.onerror = e => reject(e.target.error);
-      });
-    }
-
-    function id() { return crypto.randomUUID(); }
-
-    function putFile(obj) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction('files','readwrite');
-        const store = tx.objectStore('files');
-        const rq = store.put(obj);
-        rq.onsuccess = ()=>resolve(true);
-        rq.onerror = e => reject(e.target.error);
-      });
-    }
-
-    function getAllFiles(){
-      return new Promise((resolve,reject)=>{
-        const tx = db.transaction('files','readonly');
-        const store = tx.objectStore('files');
-        const rq = store.getAll();
-        rq.onsuccess = ()=>resolve(rq.result);
-        rq.onerror = e => reject(e.target.error);
-      });
-    }
-
-    function deleteFile(id) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction('files','readwrite');
-        const store = tx.objectStore('files');
-        const rq = store.delete(id);
-        rq.onsuccess = ()=>resolve(true);
-        rq.onerror = e => reject(e.target.error);
-      });
-    }
-
-    /* Render with actions */
-    async function renderFiles(){
-      const list = document.getElementById('list');
-      const files = await getAllFiles();
-      const q = (document.getElementById('search').value || '').toLowerCase();
-      const typeFilter = document.getElementById('filterType').value;
-      list.innerHTML = '';
-
-      const filtered = files.filter(f=>{
-        const matchKeyword = f.name.toLowerCase().includes(q) || (f.tags||[]).some(t=>t.toLowerCase().includes(q));
-        const matchType = !typeFilter || f.type === typeFilter;
-        return matchKeyword && matchType;
-      });
-
-      if (filtered.length === 0) {
-        list.innerHTML = `<div style="color:var(--muted);padding:12px;border-radius:8px">Belum ada file.</div>`;
-        return;
+      if (!idb.objectStoreNames.contains('folders')){
+        const f = idb.createObjectStore('folders',{keyPath:'id'});
+        f.createIndex('name','name',{unique:true});
       }
+    };
+    rq.onsuccess = e => { db = e.target.result; res(db); };
+    rq.onerror = e => rej(e.target.error);
+  });
+}
 
-      filtered.sort((a,b)=>b.date - a.date);
+function id(){return crypto.randomUUID();}
 
-      filtered.forEach(f=>{
-        const item = document.createElement('div');
-        item.className = 'file-item';
-        const tagsHtml = (f.tags||[]).map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join(' ');
-        item.innerHTML = `
-          <div style="display:flex;justify-content:space-between;gap:12px;align-items:center">
-            <div>
-              <div class="tag">${escapeHtml(f.type)}</div>
-              <div style="font-weight:600;margin-top:8px">${escapeHtml(f.name)}</div>
-              <div class="meta">${new Date(f.date).toLocaleString()}</div>
-              <div style="margin-top:8px">${tagsHtml}</div>
-            </div>
-          </div>
+async function putFile(obj){
+  return new Promise((res,rej)=>{
+    const tx = db.transaction('files','readwrite');
+    tx.objectStore('files').put(obj);
+    tx.oncomplete = ()=>res(true);
+    tx.onerror = e=>rej(e.target.error);
+  });
+}
 
-          <div class="file-actions">
-            <button class="small" onclick="downloadFile('${f.id}')">Download</button>
-            <button class="small" style="background:#dc2626;color:white" onclick="removeFile('${f.id}')">Hapus</button>
-          </div>
-        `;
-        list.appendChild(item);
-      });
-    }
+async function getAllFiles(){
+  return new Promise((res,rej)=>{
+    const tx = db.transaction('files','readonly');
+    const arr = [];
+    tx.objectStore('files').openCursor().onsuccess = e =>{
+      const c = e.target.result; if (c){ arr.push(c.value); c.continue(); } else res(arr);
+    };
+    tx.onerror = e=>rej(e.target.error);
+  });
+}
 
-    function escapeHtml(s){ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+async function putFolder(obj){
+  return new Promise((res,rej)=>{
+    const tx = db.transaction('folders','readwrite');
+    tx.objectStore('folders').put(obj);
+    tx.oncomplete = ()=>res(true);
+    tx.onerror = e=>rej(e.target.error);
+  });
+}
 
-    function downloadFile(id) {
-      const tx = db.transaction('files','readonly');
-      const store = tx.objectStore('files');
-      const rq = store.get(id);
-      rq.onsuccess = ()=> {
-        const f = rq.result;
-        if (!f) return alert('File tidak ditemukan');
-        const a = document.createElement('a');
-        a.href = f.data;
-        a.download = f.name;
-        a.click();
-      };
-    }
+async function getAllFolders(){
+  return new Promise((res,rej)=>{
+    const tx = db.transaction('folders','readonly');
+    const arr = [];
+    tx.objectStore('folders').openCursor().onsuccess = e =>{
+      const c = e.target.result; if (c){ arr.push(c.value); c.continue(); } else res(arr);
+    };
+    tx.onerror = e=>rej(e.target.error);
+  });
+}
 
-    async function removeFile(id) {
-      if (!confirm('Yakin hapus file ini?')) return;
-      await deleteFile(id);
-      renderFiles();
-    }
+async function deleteFile(id){
+  return new Promise((res,rej)=>{
+    const tx = db.transaction('files','readwrite');
+    tx.objectStore('files').delete(id);
+    tx.oncomplete = ()=>res(true);
+    tx.onerror = e=>rej(e.target.error);
+  });
+}
 
-    /* detect type by extension */
-    function detectType(name){
-      const ext = (name.split('.').pop()||'').toLowerCase();
-      if (["png","jpg","jpeg","gif","webp","svg"].includes(ext)) return 'image';
-      if (["txt","md","json","html","css","js","csv"].includes(ext)) return 'text';
-      if (["mp3","wav","ogg"].includes(ext)) return 'audio';
-      if (["mp4","mkv","mov","webm"].includes(ext)) return 'video';
-      return 'other';
-    }
+async function deleteFolder(id){
+  // remove folder and move files to root
+  const tx = db.transaction(['folders','files'],'readwrite');
+  tx.objectStore('folders').delete(id);
+  const filesStore = tx.objectStore('files');
+  filesStore.openCursor().onsuccess = e =>{
+    const c = e.target.result; if (c){ if (c.value.folder === id){ const v = c.value; v.folder = null; filesStore.put(v); } c.continue(); }
+  }
+}
 
-    /* Upload logic */
-    document.getElementById('uploadBtn').addEventListener('click', async ()=>{
-      const files = document.getElementById('fileInput').files;
-      if (!files || files.length === 0) return alert('Pilih file dulu');
-      const tagInput = document.getElementById('tagInput').value.trim();
-      const tags = tagInput ? tagInput.split(',').map(t=>t.trim()) : [];
+// Utility: detect type by name
+function detectType(name){ const ext = (name.split('.').pop()||'').toLowerCase(); if (['png','jpg','jpeg','webp','gif','svg'].includes(ext)) return 'image'; if (['mp4','mov','webm','mkv'].includes(ext)) return 'video'; if (['mp3','wav','ogg'].includes(ext)) return 'audio'; if (['txt','md','json','csv','html','js','css'].includes(ext)) return 'text'; return 'other'; }
 
-      for (const f of files) {
-        await new Promise((res, rej) => {
-          const reader = new FileReader();
-          reader.onload = async (e) => {
-            try {
-              await putFile({
-                id: id(),
-                name: f.name,
-                data: e.target.result,
-                tags: tags,
-                type: detectType(f.name),
-                date: Date.now()
-              });
-              res();
-              renderFiles();
-            } catch(err) { rej(err); }
-          };
-          reader.readAsDataURL(f);
-        });
-      }
-      document.getElementById('fileInput').value = '';
-      document.getElementById('tagInput').value = '';
+// Encryption helpers (AES-GCM) using WebCrypto
+async function deriveKeyFromPassword(password){
+  const enc = new TextEncoder();
+  const pwKey = await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);
+  const salt = enc.encode('pm_salt_v1');
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:100000,hash:'SHA-256'},pwKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+
+async function encryptBlob(blob, password){
+  if (!password) return {encrypted:false, data:blob};
+  const key = await deriveKeyFromPassword(password);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const array = await blob.arrayBuffer();
+  const enc = await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new Uint8Array(array));
+  return {encrypted:true, iv:Array.from(iv), data:new Blob([new Uint8Array(enc)])};
+}
+
+async function decryptBlob(obj, password){
+  if (!obj.encrypted) return obj.data;
+  const key = await deriveKeyFromPassword(password);
+  const iv = new Uint8Array(obj.iv);
+  try{
+    const decrypted = await crypto.subtle.decrypt({name:'AES-GCM',iv},key,await obj.data.arrayBuffer());
+    return new Blob([new Uint8Array(decrypted)]);
+  }catch(e){ throw new Error('Password salah atau data corrupt'); }
+}
+
+// Thumbnail helpers
+async function createImageThumb(blob){
+  return URL.createObjectURL(blob);
+}
+
+async function createVideoThumb(blob){
+  return new Promise(res=>{
+    const url = URL.createObjectURL(blob);
+    const v = document.createElement('video'); v.src = url; v.muted = true; v.playsInline=true;
+    v.addEventListener('loadeddata',()=>{ v.currentTime = 0.5; });
+    v.addEventListener('seeked',()=>{
+      const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; const ctx = c.getContext('2d'); ctx.drawImage(v,0,0,c.width,c.height); v.pause(); URL.revokeObjectURL(url); res(c.toDataURL());
     });
+    v.addEventListener('error',()=>{ URL.revokeObjectURL(url); res(null); });
+  });
+}
 
-    /* Export / Import backup (JSON) */
-    document.getElementById('exportBtn').addEventListener('click', async ()=>{
-      const files = await getAllFiles();
-      const out = [];
-      for (const f of files) {
-        out.push({ id: f.id, name: f.name, type: f.type, size: f.size||0, date: f.date, tags: f.tags||[], data: f.data });
-      }
-      const blob = new Blob([JSON.stringify({ exportedAt: Date.now(), files: out })], {type:'application/json'});
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'personal-storage-backup.json';
-      a.click();
-      URL.revokeObjectURL(a.href);
-    });
+// Render
+async function renderFolders(){ const el = document.getElementById('folders'); el.innerHTML=''; const folders = await getAllFolders(); const rootBtn = document.createElement('div'); rootBtn.className='folder'; rootBtn.innerHTML = `<div class='name'>All files</div><div><button class='small' onclick="selectFolder(null)">Open</button></div>`; el.appendChild(rootBtn); folders.forEach(f=>{ const d = document.createElement('div'); d.className='folder'; d.innerHTML=`<div class='name'>${escapeHtml(f.name)}</div><div><button class='small' onclick="selectFolder('${f.id}')">Open</button> <button class='small ghost' onclick="renameFolder('${f.id}')">Rename</button> <button class='small ghost' onclick="deleteFolderConfirm('${f.id}')">Del</button></div>`; el.appendChild(d); }); }
 
-    document.getElementById('importBtn').addEventListener('click', ()=> document.getElementById('importFile').click());
-    document.getElementById('importFile').addEventListener('change', async (ev)=>{
-      const f = ev.target.files[0];
-      if (!f) return;
-      if (!confirm('Import backup ke penyimpanan lokal? File akan ditambahkan.')) return;
-      const txt = await f.text();
-      try {
-        const parsed = JSON.parse(txt);
-        const files = parsed.files || [];
-        for (const p of files) {
-          await putFile({
-            id: p.id || id(),
-            name: p.name || 'file',
-            data: p.data,
-            tags: p.tags || [],
-            type: p.type || detectType(p.name||''),
-            date: p.date || Date.now()
-          });
-        }
-        renderFiles();
-        alert('Import selesai');
-      } catch(err) {
-        alert('Gagal import: ' + err.message);
-      }
-    });
+function escapeHtml(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');}
 
-    /* Clear all */
-    document.getElementById('clearBtn').addEventListener('click', async ()=>{
-      if (!confirm('Hapus semua file dari penyimpanan lokal?')) return;
-      const tx = db.transaction('files','readwrite');
-      tx.objectStore('files').clear();
-      tx.oncomplete = ()=> renderFiles();
-    });
+async function renderFiles(){ const listEl = document.getElementById('fileList'); listEl.innerHTML=''; const files = await getAllFiles(); const q = (document.getElementById('search').value||'').toLowerCase(); const typeFilter = document.getElementById('filterType').value; const filtered = files.filter(f=>{ if (selectedFolder && f.folder !== selectedFolder) return false; const matchQ = f.name.toLowerCase().includes(q) || (f.tags||[]).some(t=>t.toLowerCase().includes(q)); const matchType = !typeFilter || f.type===typeFilter; return matchQ && matchType; }); filtered.sort((a,b)=>b.date - a.date);
+  for (const f of filtered){ const card = document.createElement('div'); card.className='file-card'; const thumbDiv = document.createElement('div'); thumbDiv.className='thumb'; if (f.type==='image'){ const url = await createImageThumb(f.data); thumbDiv.innerHTML=`<img src="${url}" alt="${escapeHtml(f.name)}">`; } else if (f.type==='video'){ const dataUrl = await createVideoThumb(f.data); if (dataUrl) thumbDiv.innerHTML=`<img src="${dataUrl}" alt="${escapeHtml(f.name)}">`; else thumbDiv.innerHTML=`<div style="font-size:12px;color:var(--muted)">Video</div>`; } else { thumbDiv.innerHTML=`<div style="font-size:14px;color:var(--muted)">${f.type.toUpperCase()}</div>`; }
+    const meta = document.createElement('div'); meta.className='meta'; meta.innerHTML = `<div style="font-weight:700">${escapeHtml(f.name)}</div><div>${new Date(f.date).toLocaleString()} • ${escapeHtml(f.folderName||'Root')}</div><div style="margin-top:6px">${(f.tags||[]).map(t=>`<span class='tag' onclick='editTag("${f.id}","${t}")'>${escapeHtml(t)}</span>`).join(' ')}</div>`;
+    const actions = document.createElement('div'); actions.className='actions'; actions.innerHTML = `<button class='small' onclick='downloadFile("${f.id}")'>Download</button><button class='small ghost' onclick='removeFileConfirm("${f.id}")'>Hapus</button><button class='small ghost' onclick='showInfo("${f.id}")'>Info</button>`;
+    card.appendChild(thumbDiv); card.appendChild(meta); card.appendChild(actions); listEl.appendChild(card);
+  }
+}
 
-    /* Search & filter */
-    document.getElementById('search').addEventListener('input', renderFiles);
-    document.getElementById('filterType').addEventListener('change', renderFiles);
+async function selectFolder(id){ selectedFolder = id; await renderFiles(); }
 
-    /* Notes */
-    function loadNotes(){
-      const notes = JSON.parse(localStorage.getItem('notes')||'[]');
-      const list = document.getElementById('notesList');
-      list.innerHTML = '';
-      notes.forEach(n=>{
-        const d = document.createElement('div');
-        d.className = 'note-item';
-        d.textContent = n;
-        list.appendChild(d);
-      });
-    }
+// CRUD folder
+document.getElementById('addFolder').addEventListener('click',async ()=>{ const name = document.getElementById('folderName').value.trim(); if(!name) return alert('Isi nama folder'); await putFolder({id:id(),name}); document.getElementById('folderName').value=''; await renderFolders(); });
+async function renameFolder(id){ const f = prompt('Nama baru'); if(!f) return; const tx = db.transaction('folders','readwrite'); tx.objectStore('folders').get(id).onsuccess = e=>{ const obj = e.target.result; obj.name = f; tx.objectStore('folders').put(obj); tx.oncomplete = renderFolders; } }
+function deleteFolderConfirm(id){ if (!confirm('Hapus folder? File akan dipindah ke root.')) return; deleteFolder(id); setTimeout(()=>renderFolders().then(()=>renderFiles()),300); }
 
-    document.getElementById('saveNoteBtn').addEventListener('click', ()=>{
-      const tx = document.getElementById('notes').value.trim();
-      if (!tx) return;
-      const notes = JSON.parse(localStorage.getItem('notes')||'[]');
-      notes.push(tx);
-      localStorage.setItem('notes', JSON.stringify(notes));
-      document.getElementById('notes').value = '';
-      loadNotes();
-    });
+// Upload logic with encryption and folder assignment
+async function handleFilesUpload(files){ const pass = document.getElementById('encPass').value || null; const tags = (document.getElementById('tagInput').value||'').split(',').map(t=>t.trim()).filter(Boolean); for (const f of files){ const typ = detectType(f.name); const enc = await encryptBlob(f, pass); // enc.data is Blob (maybe encrypted)
+    const obj = { id:id(), name:f.name, type:typ, date:Date.now(), tags, folder:selectedFolder, folderName:null, encrypted:enc.encrypted, iv:enc.iv||null, data:enc.data };
+    if (selectedFolder){ const tx = db.transaction('folders','readonly'); tx.objectStore('folders').get(selectedFolder).onsuccess = e=>{ if (e.target.result) obj.folderName = e.target.result.name; putFile(obj); }; } else putFile(obj);
+  }
+  renderFiles(); autoBackup(); }
 
-    document.getElementById('clearNoteBtn').addEventListener('click', ()=>{
-      if (!confirm('Hapus semua catatan?')) return;
-      localStorage.removeItem('notes');
-      loadNotes();
-    });
+document.getElementById('uploadBtn').addEventListener('click',()=>{ const files = document.getElementById('fileInput').files; if (!files || files.length===0) return alert('Pilih file'); handleFilesUpload(Array.from(files)); document.getElementById('fileInput').value=''; document.getElementById('tagInput').value=''; });
 
-    /* Init DB + Render */
-    (async function init(){
-      await openDB();
-      await renderFiles();
-      loadNotes();
-    })();
+// Drag & Drop
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover',e=>{ e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave',e=>{ dz.classList.remove('drag'); });
+dz.addEventListener('drop',e=>{ e.preventDefault(); dz.classList.remove('drag'); const items = Array.from(e.dataTransfer.files); handleFilesUpload(items); });
 
-  </script>
+// Download / remove
+async function downloadFile(id){ const tx = db.transaction('files','readonly'); tx.objectStore('files').get(id).onsuccess = async e=>{ const f = e.target.result; try{ const pass = f.encrypted ? (document.getElementById('encPass').value||prompt('File dienkripsi. Masukkan password:')) : null; const blob = await decryptBlob({encrypted:f.encrypted,iv:f.iv,data:f.data}, pass); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download=f.name; a.click(); URL.revokeObjectURL(url); }catch(err){ alert('Gagal decrypt: '+err.message); } }; }
+function removeFileConfirm(id){ if (!confirm('Hapus file ini?')) return; deleteFile(id).then(()=>renderFiles()); }
+
+// Edit tag
+function editTag(id, oldTag){ const n = prompt('Edit tag', oldTag); if (!n) return; const tx = db.transaction('files','readwrite'); const s = tx.objectStore('files'); s.get(id).onsuccess = e=>{ const f = e.target.result; const idx = f.tags.indexOf(oldTag); if (idx>-1) f.tags[idx]=n; s.put(f); tx.oncomplete = ()=>renderFiles(); } }
+
+// Info
+function showInfo(id){ const tx = db.transaction('files','readonly'); tx.objectStore('files').get(id).onsuccess = async e=>{ const f = e.target.result; alert(`Name: ${f.name}\nType: ${f.type}\nDate: ${new Date(f.date).toLocaleString()}\nTags: ${(f.tags||[]).join(', ')}\nFolder: ${f.folderName||'Root'}\nEncrypted: ${!!f.encrypted}`); } }
+
+// Search & filter
+document.getElementById('search').addEventListener('input', renderFiles);
+document.getElementById('filterType').addEventListener('change', renderFiles);
+
+// Export & Import backup (includes blobs) — if encrypted stored as is
+document.getElementById('btnExport').addEventListener('click', async ()=>{ const allFiles = await getAllFiles(); // convert blobs to base64 for portability
+  const exported = []; for (const f of allFiles){ const arr = await f.data.arrayBuffer(); const b64 = arrayBufferToBase64(arr); exported.push({...f, data_b64:b64}); }
+  const json = JSON.stringify({exportedAt: Date.now(), files: exported}); const blob = new Blob([json],{type:'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `pm-backup-${Date.now()}.json`; a.click(); URL.revokeObjectURL(a.href);
+});
+
+function arrayBufferToBase64(buf){ let binary=''; const bytes = new Uint8Array(buf); const len = bytes.byteLength; for (let i=0;i<len;i++){ binary += String.fromCharCode(bytes[i]); } return btoa(binary); }
+function base64ToArrayBuffer(b64){ const binary = atob(b64); const len = binary.length; const bytes = new Uint8Array(len); for (let i=0;i<len;i++){ bytes[i]=binary.charCodeAt(i); } return bytes.buffer; }
+
+// Import
+document.getElementById('btnImport').addEventListener('click',()=>document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change',async (ev)=>{ const f = ev.target.files[0]; if (!f) return; if (!confirm('Import backup? File akan ditambahkan ke DB lokal.')) return; const txt = await f.text(); try{ const parsed = JSON.parse(txt); const files = parsed.files || parsed.exported || parsed; for (const p of files){ const ab = base64ToArrayBuffer(p.data_b64||p.data); const blob = new Blob([ab]); const obj = { id:p.id||id(), name:p.name, type:p.type||detectType(p.name), date:p.date||Date.now(), tags:p.tags||[], folder:null, folderName:null, encrypted:!!p.encrypted, iv:p.iv||null, data:blob }; await putFile(obj); } alert('Import selesai'); renderFiles(); }catch(err){ alert('Import error:'+err.message); } });
+
+// Clear all
+document.getElementById('clearAll').addEventListener('click',()=>{ if (!confirm('Hapus semua file dan folder?')) return; const tx = db.transaction(['files','folders'],'readwrite'); tx.objectStore('files').clear(); tx.objectStore('folders').clear(); tx.oncomplete = ()=>{ renderFolders(); renderFiles(); }; });
+
+// Theme toggle
+const themeToggle = document.getElementById('themeToggle'); themeToggle.addEventListener('click',()=>{ document.body.classList.toggle('light'); localStorage.setItem('pm_theme', document.body.classList.contains('light')?'light':'dark'); }); if (localStorage.getItem('pm_theme')==='light') document.body.classList.add('light');
+
+// Auto backup on changes (simple debounce)
+let backupTimer=null; function autoBackup(){ if (backupTimer) clearTimeout(backupTimer); backupTimer = setTimeout(()=>{ document.getElementById('btnExport').click(); },1200); }
+
+// Helpers
+async function init(){ await openDB(); await renderFolders(); await renderFiles(); }
+init();
+
+</script>
 </body>
 </html>
